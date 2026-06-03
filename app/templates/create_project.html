@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Project - Slip OCR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            display: block;
+            border-radius: 5px;
+            margin: 5px 10px;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar p-3">
+                <h4 class="text-white mb-4"><i class="bi bi-file-earmark-text"></i> Slip OCR</h4>
+                <a href="/"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                <a href="/projects/create" class="active"><i class="bi bi-plus-circle"></i> Create Project</a>
+                <a href="/projects/upload"><i class="bi bi-upload"></i> Upload Management</a>
+                <a href="/projects/process"><i class="bi bi-cpu"></i> Process Documents</a>
+                <a href="/validation"><i class="bi bi-check-circle"></i> Validation Queue</a>
+                <a href="/reconciliation"><i class="bi bi-arrow-left-right"></i> Reconciliation</a>
+                <a href="/tax-reports"><i class="bi bi-file-earmark-spreadsheet"></i> Tax Reports</a>
+            </div>
+            <div class="col-md-10 p-4">
+                <h2 class="mb-4"><i class="bi bi-plus-circle"></i> Create New Project</h2>
+                <div class="card" style="max-width: 600px;">
+                    <div class="card-body">
+                        <form id="create-project-form">
+                            <div class="mb-3">
+                                <label for="project-name" class="form-label">Project Name *</label>
+                                <input type="text" class="form-control" id="project-name" required placeholder="e.g., Tax Period January 2025">
+                            </div>
+                            <div class="mb-3">
+                                <label for="project-description" class="form-label">Description</label>
+                                <textarea class="form-control" id="project-description" rows="3" placeholder="Optional description..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Create Project
+                            </button>
+                            <a href="/" class="btn btn-secondary">Cancel</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('create-project-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('project-name').value;
+            const description = document.getElementById('project-description').value;
+            
+            try {
+                const res = await fetch('/api/projects', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({name, description})
+                });
+                
+                if (res.ok) {
+                    const project = await res.json();
+                    alert('Project created successfully!');
+                    window.location.href = `/projects/${project.id}`;
+                } else {
+                    const error = await res.json();
+                    alert('Error: ' + error.detail);
+                }
+            } catch (error) {
+                alert('Error creating project');
+            }
+        });
+    </script>
+</body>
+</html>

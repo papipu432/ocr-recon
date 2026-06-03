@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slip OCR - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            display: block;
+            border-radius: 5px;
+            margin: 5px 10px;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,0.2);
+        }
+        .stat-card {
+            border-left: 4px solid;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .progress-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .action-required {
+            border: 2px solid #dc3545;
+        }
+        .status-badge {
+            font-size: 0.8em;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-3">
+                <h4 class="text-white mb-4"><i class="bi bi-file-earmark-text"></i> Slip OCR</h4>
+                <a href="/" class="active"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                <a href="/projects/create"><i class="bi bi-plus-circle"></i> Create Project</a>
+                <a href="/projects/upload"><i class="bi bi-upload"></i> Upload Management</a>
+                <a href="/projects/process"><i class="bi bi-cpu"></i> Process Documents</a>
+                <a href="/validation"><i class="bi bi-check-circle"></i> Validation Queue</a>
+                <a href="/reconciliation"><i class="bi bi-arrow-left-right"></i> Reconciliation</a>
+                <a href="/tax-reports"><i class="bi bi-file-earmark-spreadsheet"></i> Tax Reports</a>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 p-4">
+                <h2 class="mb-4">Dashboard</h2>
+
+                <!-- Summary Statistics -->
+                <div class="row mb-4" id="dashboard-summary">
+                    <div class="col-md-3">
+                        <div class="card stat-card" style="border-left-color: #667eea;">
+                            <div class="card-body">
+                                <h6 class="text-muted">Total Projects</h6>
+                                <h3 id="total-projects">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card" style="border-left-color: #28a745;">
+                            <div class="card-body">
+                                <h6 class="text-muted">Total Folders</h6>
+                                <h3 id="total-folders">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card" style="border-left-color: #ffc107;">
+                            <div class="card-body">
+                                <h6 class="text-muted">Total Documents</h6>
+                                <h3 id="total-documents">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card" style="border-left-color: #17a2b8;">
+                            <div class="card-body">
+                                <h6 class="text-muted">Processed</h6>
+                                <h3 id="processed-documents">0</h3>
+                                <small class="text-muted" id="processing-percentage">0%</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects Needing Action -->
+                <div class="row">
+                    <!-- Needs Upload -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card action-required">
+                            <div class="card-header bg-danger text-white">
+                                <i class="bi bi-upload"></i> Needs Upload
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled" id="needs-upload-list">
+                                    <li class="text-muted">Loading...</li>
+                                </ul>
+                                <a href="/projects/upload" class="btn btn-sm btn-outline-danger">Go to Upload</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Needs Processing -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card action-required">
+                            <div class="card-header bg-warning text-dark">
+                                <i class="bi bi-cpu"></i> Needs Processing
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled" id="needs-processing-list">
+                                    <li class="text-muted">Loading...</li>
+                                </ul>
+                                <a href="/projects/process" class="btn btn-sm btn-outline-warning">Go to Process</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Needs Validation -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card action-required">
+                            <div class="card-header bg-info text-white">
+                                <i class="bi bi-eye"></i> Needs Validation
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled" id="needs-validation-list">
+                                    <li class="text-muted">Loading...</li>
+                                </ul>
+                                <a href="/validation" class="btn btn-sm btn-outline-info">Go to Validation</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Needs GL Upload -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card action-required">
+                            <div class="card-header bg-primary text-white">
+                                <i class="bi bi-table"></i> Needs GL Upload
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled" id="needs-gl-upload-list">
+                                    <li class="text-muted">Loading...</li>
+                                </ul>
+                                <a href="/projects/upload" class="btn btn-sm btn-outline-primary">Upload GL</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Needs Reconciliation -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card action-required">
+                            <div class="card-header bg-success text-white">
+                                <i class="bi bi-arrow-left-right"></i> Needs Reconciliation
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled" id="needs-reconciliation-list">
+                                    <li class="text-muted">Loading...</li>
+                                </ul>
+                                <a href="/reconciliation" class="btn btn-sm btn-outline-success">Reconcile</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Ready -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card action-required">
+                            <div class="card-header bg-purple text-white" style="background: #6f42c1;">
+                                <i class="bi bi-file-earmark-spreadsheet"></i> Report Ready
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled" id="report-ready-list">
+                                    <li class="text-muted">Loading...</li>
+                                </ul>
+                                <a href="/tax-reports" class="btn btn-sm btn-outline-secondary">Generate Report</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Projects -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="bi bi-clock-history"></i> Recent Projects
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Folders</th>
+                                    <th>Documents</th>
+                                    <th>Progress</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-projects-table">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fetch dashboard data
+        async function loadDashboard() {
+            try {
+                // Load summary
+                const summaryRes = await fetch('/api/projects/dashboard/summary');
+                const summary = await summaryRes.json();
+                
+                document.getElementById('total-projects').textContent = summary.total_projects;
+                document.getElementById('total-folders').textContent = summary.total_folders;
+                document.getElementById('total-documents').textContent = summary.total_documents;
+                document.getElementById('processed-documents').textContent = summary.total_processed_documents;
+                document.getElementById('processing-percentage').textContent = 
+                    `${summary.overall_processing_percentage}%`;
+
+                // Load projects needing action
+                loadProjectsNeedingAction('upload', 'needs-upload-list');
+                loadProjectsNeedingAction('processing', 'needs-processing-list');
+                loadProjectsNeedingAction('validation', 'needs-validation-list');
+                loadProjectsNeedingAction('gl_upload', 'needs-gl-upload-list');
+                loadProjectsNeedingAction('reconciliation', 'needs-reconciliation-list');
+                loadProjectsNeedingAction('report', 'report-ready-list');
+
+                // Load recent projects
+                loadRecentProjects();
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        async function loadProjectsNeedingAction(actionType, elementId) {
+            try {
+                const res = await fetch(`/api/projects/dashboard/needing-action/${actionType}`);
+                const projects = await res.json();
+                
+                const listEl = document.getElementById(elementId);
+                if (projects.length === 0) {
+                    listEl.innerHTML = '<li class="text-muted">None</li>';
+                } else {
+                    listEl.innerHTML = projects.map(p => `
+                        <li class="mb-2">
+                            <strong>${p.name}</strong><br>
+                            <small class="text-muted">${p.processed_documents}/${p.total_documents} docs</small>
+                        </li>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error(`Error loading ${actionType} projects:`, error);
+            }
+        }
+
+        async function loadRecentProjects() {
+            try {
+                const res = await fetch('/api/projects');
+                const projects = await res.json();
+                
+                const tbody = document.getElementById('recent-projects-table');
+                if (projects.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No projects yet</td></tr>';
+                } else {
+                    tbody.innerHTML = projects.slice(0, 10).map(p => `
+                        <tr>
+                            <td><a href="/projects/${p.id}">${p.name}</a></td>
+                            <td><span class="badge bg-secondary status-badge">${p.status}</span></td>
+                            <td>${p.total_folders || 0}</td>
+                            <td>${p.total_documents || 0}</td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: ${p.progress_percentage || 0}%">
+                                        ${p.progress_percentage || 0}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${new Date(p.created_at).toLocaleDateString()}</td>
+                            <td>
+                                <a href="/projects/${p.id}" class="btn btn-sm btn-outline-primary">View</a>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading recent projects:', error);
+            }
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadDashboard, 30000);
+        
+        // Initial load
+        loadDashboard();
+    </script>
+</body>
+</html>
